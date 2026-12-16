@@ -575,9 +575,9 @@
         document.removeEventListener('keydown', onLightboxKey);
     }
 
-    /* Coming-next popover. Tapping the [+] / "coming next", or one of the listed
-       events, opens a card for that event anchored under coming-next (the timeline is locked):
-       swipe / wheel / arrow keys step between upcoming events; ×, Esc or a tap outside closes.
+    /* Coming-next device. Tapping the [+] / "coming next", or one of the listed
+       events, opens a Space Rangers–style shell for the upcoming list:
+       swipe / wheel / arrow keys step between events; ×, Esc or a tap outside closes.
        Returns { isOpen, wheel } for initUniverse's input handlers. */
     function setupComingTap(node, upnext) {
         var marker = node.querySelector('.tl-node__marker');
@@ -594,26 +594,100 @@
         var focus = el('div', 'tl-focus');
         focus.setAttribute('role', 'dialog');
         focus.setAttribute('aria-modal', 'true');
-        focus.setAttribute('aria-label', 'Upcoming event');
+        focus.setAttribute('aria-label', 'Coming next');
         focus.hidden = true;
-        var card = el('div', 'tl-focus__card');
-        card.setAttribute('aria-live', 'polite');
-        var panel = el('div', 'tl-focus__panel');
-        panel.setAttribute('tabindex', '-1');
-        panel.appendChild(card);
-        focus.appendChild(panel);
+        focus.innerHTML =
+            '<div class="tl-focus__panel device" tabindex="-1">' +
+                '<header class="rail">' +
+                    '<span class="brand">@den_ree</span>' +
+                    '<span class="mode">Coming next</span>' +
+                    '<i class="vent" aria-hidden="true"></i>' +
+                    '<button type="button" class="close" aria-label="Close coming next" title="Close">×</button>' +
+                '</header>' +
+                '<div class="tl-focus__screen">' +
+                    '<aside class="tl-focus__roster" aria-label="Upcoming events"></aside>' +
+                    '<div class="tl-focus__card lcd" aria-live="polite"></div>' +
+                '</div>' +
+                '<nav class="controls tl-focus__controls" aria-label="Browse upcoming"></nav>' +
+                '<div class="trim" aria-hidden="true"><i></i><i></i><i></i></div>' +
+            '</div>';
+        var panel = focus.querySelector('.tl-focus__panel');
+        var roster = focus.querySelector('.tl-focus__roster');
+        var card = focus.querySelector('.tl-focus__card');
+        var controls = focus.querySelector('.tl-focus__controls');
         universe.appendChild(focus);
 
-        function button(label, extra) {
-            var b = el('a', 'nav-link tl-focus__btn' + (extra ? ' ' + extra : ''), label);
-            return b;
+        function ctaLabel(ev) {
+            if (ev.cta) return ev.cta;
+            if (/soundcloud\.com/i.test(ev.link || '')) return 'Follow on SoundCloud';
+            return 'Event page';
+        }
+
+        function externalMark(href) {
+            return /^https?:/i.test(href || '') ? ' ↗' : '';
+        }
+
+        function renderRoster() {
+            roster.innerHTML = '';
+            upnext.forEach(function (ev, i) {
+                var row = el('button', 'tl-focus__row' + (i === idx ? ' is-current' : ''));
+                row.type = 'button';
+                row.setAttribute('aria-current', i === idx ? 'true' : 'false');
+                if (ev.logo) {
+                    var logo = el('img', 'tl-focus__row-logo');
+                    logo.src = ev.logo;
+                    logo.alt = ev.logoFor || '';
+                    row.appendChild(logo);
+                }
+                var body = el('span', 'tl-focus__row-body');
+                body.appendChild(el('strong', '', ev.title));
+                var meta = [upnextDate(ev), ev.kind || typeInfo(ev.type).label].filter(Boolean).join(' · ');
+                if (ev.tentative) meta += ' · tbc';
+                body.appendChild(el('small', '', meta));
+                row.appendChild(body);
+                row.addEventListener('click', function () {
+                    if (i === idx) return;
+                    var dir = i > idx ? 1 : -1;
+                    idx = i;
+                    lastStep = performance.now();
+                    render(dir);
+                });
+                roster.appendChild(row);
+            });
+        }
+
+        function renderControls() {
+            controls.innerHTML = '';
+            if (n < 2) {
+                controls.hidden = true;
+                return;
+            }
+            controls.hidden = false;
+            var prev = upnext[(idx - 1 + n) % n];
+            var next = upnext[(idx + 1) % n];
+            [['newer', -1, prev, 'Previous'], ['older', 1, next, 'Next']].forEach(function (item) {
+                var a = el('button', 'jump ' + item[0]);
+                a.type = 'button';
+                a.setAttribute('aria-label', item[3] + ': ' + item[2].title);
+                var arrow = el('span', 'arrow');
+                arrow.innerHTML = item[0] === 'newer'
+                    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'
+                    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+                a.appendChild(arrow);
+                var dest = el('span', 'destination');
+                dest.appendChild(el('small', '', item[3] + ' upcoming'));
+                dest.appendChild(el('strong', '', item[2].title));
+                a.appendChild(dest);
+                a.addEventListener('click', function () { step(item[1]); });
+                controls.appendChild(a);
+            });
         }
 
         function render(dir) {
             var ev = upnext[idx];
             card.innerHTML = '';
             card.classList.remove('is-from-left', 'is-from-right');
-            void card.offsetWidth; // restart the slide-in
+            void card.offsetWidth;
             if (dir) card.classList.add(dir > 0 ? 'is-from-right' : 'is-from-left');
 
             var media = ev.logo || imagesOf(ev)[0];
@@ -623,73 +697,62 @@
                 img.alt = ev.logo ? (ev.logoFor || '') : '';
                 card.appendChild(img);
             }
-            var kick = el('span', 'tl-focus__kind');
+
+            var kick = el('span', 'category tl-focus__kind');
             kick.appendChild(iconSvg(typeInfo(ev.type)));
             kick.appendChild(document.createTextNode(typeInfo(ev.type).label));
             card.appendChild(kick);
-            card.appendChild(el('span', 'tl-focus__date', longDate(ev)));
-            card.appendChild(el('span', 'tl-focus__title', ev.title));
-            // Skip the venue when the city line already names it ('DOKA, Amsterdam' / 'KB, Den Haag').
+
+            card.appendChild(el('h2', 'tl-focus__title', ev.title));
+
+            var facts = el('div', 'facts tl-focus__facts');
+            var when = el('time', '');
+            when.dateTime = ev.date;
+            when.textContent = longDate(ev);
+            facts.appendChild(when);
             var place = ev.city ? ev.city.split(',')[0].trim() : '';
             var venueShown = ev.venue && !(place && (ev.venue.indexOf(place) === 0 || place.indexOf(ev.venue) === 0));
             function namedIn(part) {
                 return !!(part && ev.title && ev.title.toLowerCase().indexOf(part.toLowerCase()) !== -1);
             }
-            var meta = [namedIn(ev.kind) ? null : ev.kind, venueShown && !namedIn(ev.venue) ? ev.venue : null, ev.city].filter(Boolean).join(' · ');
-            if (meta) card.appendChild(el('span', 'tl-focus__meta', meta));
-            var desc = ev.tentative ? 'To be confirmed — more details soon.' : ev.description;
-            if (desc) card.appendChild(el('span', 'tl-focus__desc', desc));
+            var meta = [namedIn(ev.kind) ? null : ev.kind, venueShown && !namedIn(ev.venue) ? ev.venue : null, ev.city]
+                .filter(Boolean).join(' · ');
+            if (meta) facts.appendChild(el('span', '', meta));
+            card.appendChild(facts);
 
-            var actions = el('div', 'tl-focus__actions');
+            var desc = ev.tentative ? 'To be confirmed — more details soon.' : ev.description;
+            if (desc) card.appendChild(el('p', 'tl-focus__desc', desc));
+
+            var actions = el('div', 'actions tl-focus__actions');
             if (ev.link) {
-                var go = button('Event page ↗', 'nav-link--lit');
+                var go = el('a', '');
                 go.href = ev.link;
+                go.textContent = ctaLabel(ev) + externalMark(ev.link);
+                if (/^https?:/i.test(ev.link)) {
+                    go.target = '_blank';
+                    go.rel = 'noopener noreferrer';
+                }
                 actions.appendChild(go);
             }
-            // Android → Google Calendar link; everything else → the generated .ics
-            // (Safari shows its "Add to Calendar" sheet; desktop opens Calendar / Outlook).
             var C = window.DenCalendar;
             if (C && C.span(ev)) {
                 var android = /Android/i.test(navigator.userAgent);
-                var add = button('+ Calendar');
+                var add = el('a', 'tl-focus__calendar');
+                add.textContent = '+ Calendar';
                 add.href = android ? C.googleHref(ev) : '/calendar/' + C.fileName(ev);
                 if (android) { add.target = '_blank'; add.rel = 'noopener noreferrer'; }
                 actions.appendChild(add);
             }
-            if (n > 1) {
-                var nav = el('span', 'tl-focus__nav');
-                [['‹', -1, 'Previous event'], ['›', 1, 'Next event']].forEach(function (b) {
-                    var btn = el('button', 'nav-link nav-link--icon', b[0]);
-                    btn.type = 'button';
-                    btn.setAttribute('aria-label', b[2]);
-                    btn.addEventListener('click', function () { step(b[1]); });
-                    nav.appendChild(btn);
-                });
-                actions.appendChild(nav);
-            }
-            card.appendChild(actions);
+            if (actions.childNodes.length) card.appendChild(actions);
+
+            renderRoster();
+            renderControls();
         }
 
-        // Anchor the card under coming-next, centred on the [+], clamped to the screen
-        // edges, and never taller than the space left below it. On phones it always
-        // reaches down to the bottom edge, with the buttons at the bottom.
-        var GAP = 14, EDGE = 16;
-        var phone = window.matchMedia('(max-width: 768px)');
         function place() {
             if (!open) return;
-            var u = universe.getBoundingClientRect();
-            var m = marker.getBoundingClientRect();
-            var below = (title || marker).getBoundingClientRect().bottom;
-            var w = panel.offsetWidth;
-            var ax = m.left + m.width / 2 - u.left;
-            var left = Math.max(EDGE, Math.min(u.width - EDGE - w, ax - w / 2));
-            var top = below - u.top + GAP;
-            panel.style.left = Math.round(left) + 'px';
-            panel.style.top = Math.round(top) + 'px';
-            var room = Math.round(u.height - top - EDGE) + 'px';
-            panel.style.maxHeight = room;
-            panel.style.height = phone.matches ? room : '';
-            panel.classList.toggle('tl-focus__panel--fill', phone.matches);
+            var room = Math.round(universe.getBoundingClientRect().height - 40);
+            panel.style.maxHeight = Math.max(280, room) + 'px';
         }
         window.addEventListener('resize', place);
 
@@ -715,7 +778,8 @@
             }
         }
 
-        // [+] and the title open the first event; a listed event opens itself.
+        focus.querySelector('.close').addEventListener('click', function () { setOpen(false); });
+
         [marker, title].forEach(function (t) {
             if (!t) return;
             t.addEventListener('click', function (e) {
@@ -743,7 +807,6 @@
             else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
         });
 
-        // Swipe (touch) or drag (mouse) on the focus view steps between events.
         var sx = 0, sy = 0, tracking = false, swiped = false;
         function startSwipe(x, y) { sx = x; sy = y; tracking = true; swiped = false; }
         function endSwipe(x, y) {
@@ -753,7 +816,6 @@
             var d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
             if (Math.abs(d) > 40) { swiped = true; step(d < 0 ? 1 : -1); }
         }
-        // A tap on the dimmed backdrop (not the end of a swipe) closes the pop-up.
         focus.addEventListener('click', function (e) {
             if (e.target === focus && !swiped) setOpen(false);
             swiped = false;
@@ -762,8 +824,7 @@
             if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
         focus.addEventListener('touchmove', function (e) {
-            // Let a long description scroll; otherwise keep the page still.
-            if (!e.target.closest('.tl-focus__desc')) e.preventDefault();
+            if (!e.target.closest('.tl-focus__desc, .tl-focus__roster')) e.preventDefault();
         }, { passive: false });
         focus.addEventListener('touchend', function (e) {
             var t = e.changedTouches && e.changedTouches[0];
@@ -776,9 +837,8 @@
 
         return {
             isOpen: function () { return open; },
-            // Wheel / trackpad: one event per gesture-sized push, not per pixel.
             wheel: function (e) {
-                if (e.target.closest && e.target.closest('.tl-focus__desc')) return;
+                if (e.target.closest && e.target.closest('.tl-focus__desc, .tl-focus__roster')) return;
                 e.preventDefault();
                 var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
                 wheelAcc += d;
@@ -939,6 +999,9 @@
         var nodeOffsets = [];  // current parallax drift [dx, dy] per node
         var overshoot = 0;
         var lineLen = 0;
+        var yearControls = document.getElementById('timelineYears');
+        var yearKeys = [];
+        var yearArrows;
 
         function introEase(t) {
             return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -959,6 +1022,16 @@
             // With an intro the title leaves during it (applyIntro); otherwise fade on scroll.
             // Banner + font credit stay put.
             if (title && !head) title.classList.toggle('is-hidden', delta > titleFadeAt);
+            if (yearKeys.length) {
+                var index = nearestStop(snapStops(), virtualPos());
+                var year = (universeEvents[index].date || rest[0].date).slice(0, 4);
+                yearKeys.forEach(function (key) {
+                    if (key.textContent === year) key.setAttribute('aria-current', 'true');
+                    else key.removeAttribute('aria-current');
+                });
+                yearArrows[0].disabled = virtualPos() <= 1;
+                yearArrows[1].disabled = virtualPos() >= maxVirtual() - 1;
+            }
         }
 
         // Position the canvas and fade timeline nodes for the current intro progress.
@@ -1000,12 +1073,7 @@
                 n.style.opacity = o >= 1 ? '' : o.toFixed(3);
                 n.style.pointerEvents = o < 0.5 ? 'none' : '';
             });
-            var line = svg.querySelector('polyline');
-            if (line && lineLen) {
-                line.style.strokeDasharray = e >= 1
-                    ? ''
-                    : Math.round(INTRO_STUB + e * strip.clientWidth * 1.5) + ' ' + Math.ceil(lineLen);
-            }
+            paintLineProgress();
             strip.classList.toggle('is-intro', introP < 1);
         }
 
@@ -1074,10 +1142,15 @@
                 xs.push(xs[i - 1] + Math.round(gap));
             }
 
-            // Target: coming-next (or sole focus) starts at leftInset → homeScroll stays 0.
+            // Coming-next docks at the left inset. With no upcoming block, the
+            // first event must sit on the centre focus line — otherwise scroll 0
+            // always highlights the second node and the first can never be selected.
             var anchorIdx = head ? 0 : focusIdx;
             var anchorLeft = xs[anchorIdx] || 0;
-            var target = leftInset + (widths[anchorIdx] || 0) / 2;
+            var stripW = strip.clientWidth || vw;
+            var target = head
+                ? leftInset + (widths[anchorIdx] || 0) / 2
+                : Math.round(stripW * FOCUS_AT);
             var focusCenter = anchorLeft + (widths[anchorIdx] || 0) / 2;
             var leftPad = Math.max(0, Math.round(target - focusCenter));
             for (var j = 0; j < xs.length; j++) xs[j] += leftPad;
@@ -1165,6 +1238,8 @@
             var holes = markerBase.map(function () {
                 return '<circle fill="url(#tlLineHole)"/>';
             }).join('');
+            // Grey track for the whole route; blue dots fill in over it as you travel.
+            var dash = '1.6 10';
             svg.innerHTML =
                 '<defs>' +
                     '<radialGradient id="tlLineHole" cx="50%" cy="50%" r="50%">' +
@@ -1176,32 +1251,69 @@
                         '<rect x="0" y="0" width="' + canvas.scrollWidth + '" height="' + strip.clientHeight + '" fill="#fff"/>' +
                         holes +
                     '</mask>' +
+                    '<mask id="tlLineBlue" maskUnits="userSpaceOnUse">' +
+                        '<path class="tl-line-wipe" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>' +
+                        holes +
+                    '</mask>' +
                 '</defs>' +
-                '<polyline fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1" mask="url(#tlLineMask)"/>';
+                '<path class="tl-line tl-line--track" fill="none" stroke="#b4bcc8" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="' + dash + '" mask="url(#tlLineMask)"/>' +
+                '<path class="tl-line tl-line--progress" fill="none" stroke="#4785f4" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="' + dash + '" mask="url(#tlLineBlue)"/>';
             lineHoles = svg.querySelectorAll('#tlLineMask circle');
+            var blueHoles = svg.querySelectorAll('#tlLineBlue circle');
             for (var h = 0; h < lineHoles.length; h++) {
                 lineHoles[h].setAttribute('r', markerBase[h][2].toFixed(1));
+                if (blueHoles[h]) blueHoles[h].setAttribute('r', markerBase[h][2].toFixed(1));
             }
+            svg._blueHoles = blueHoles;
             writeLine();
-            var line = svg.querySelector('polyline');
-            lineLen = line && line.getTotalLength ? line.getTotalLength() * 1.2 : 0; // slack for parallax stretch
         }
 
         // Line through each marker's resting point plus its current parallax drift.
         // Each end fades out in the mask so the stroke never crosses the icon.
         function writeLine() {
-            var line = svg.querySelector('polyline');
-            if (!line || !markerBase.length) return;
-            line.setAttribute('points', markerBase.map(function (p, i) {
-                var off = nodeOffsets[i] || [0, 0];
-                return (p[0] + off[0]).toFixed(1) + ',' + (p[1] + off[1]).toFixed(1);
-            }).join(' '));
-            for (var i = 0; i < lineHoles.length; i++) {
+            var paths = svg.querySelectorAll('.tl-line');
+            var wipe = svg.querySelector('.tl-line-wipe');
+            if (!paths.length || !markerBase.length) return;
+            var d = '', lastX, lastY;
+            var blueHoles = svg._blueHoles || svg.querySelectorAll('#tlLineBlue circle');
+            for (var i = 0; i < markerBase.length; i++) {
                 var p = markerBase[i];
                 var off = nodeOffsets[i] || [0, 0];
-                lineHoles[i].setAttribute('cx', (p[0] + off[0]).toFixed(1));
-                lineHoles[i].setAttribute('cy', (p[1] + off[1]).toFixed(1));
+                var x = p[0] + off[0], y = p[1] + off[1];
+                var mid = (lastX + x) / 2;
+                d += i ? (' C' + mid + ' ' + lastY + ' ' + mid + ' ' + y + ' ' + x + ' ' + y) : ('M' + x + ' ' + y);
+                if (lineHoles[i]) {
+                    lineHoles[i].setAttribute('cx', x);
+                    lineHoles[i].setAttribute('cy', y);
+                }
+                if (blueHoles[i]) {
+                    blueHoles[i].setAttribute('cx', x);
+                    blueHoles[i].setAttribute('cy', y);
+                }
+                lastX = x;
+                lastY = y;
             }
+            for (var j = 0; j < paths.length; j++) paths[j].setAttribute('d', d);
+            if (wipe) wipe.setAttribute('d', d);
+            var progress = svg.querySelector('.tl-line--progress');
+            lineLen = progress && progress.getTotalLength ? progress.getTotalLength() : 0;
+            paintLineProgress();
+        }
+
+        // Grey dots stay; blue dots light up from the start of the route toward
+        // where the focus line currently sits (intro + scroll).
+        function paintLineProgress() {
+            var wipe = svg.querySelector('.tl-line-wipe');
+            if (!wipe || !lineLen) return;
+            var max = 0;
+            try { max = maxVirtual(); } catch (e) { max = 0; }
+            // Travel along the route only — no post-intro floor that paints 14% blue.
+            var t = max > 0 ? virtualPos() / max : 1;
+            t = Math.max(0, Math.min(1, t));
+            var drawn = t * lineLen;
+            // Tiny lit stub at the start so the path reads as “about to fill”.
+            if (drawn < 18) drawn = 18;
+            wipe.setAttribute('stroke-dasharray', drawn.toFixed(1) + ' ' + Math.ceil(lineLen + 4));
         }
 
         layout();
@@ -1270,7 +1382,7 @@
         }
 
         window.addEventListener('wheel', function (e) {
-            if (e.ctrlKey) return; // leave pinch-zoom to the browser
+            if (e.ctrlKey || document.querySelector('dialog[open]')) return;
             if (coming && coming.isOpen()) { coming.wheel(e); return; }
             var vertical = Math.abs(e.deltaY) > Math.abs(e.deltaX);
             var d = vertical ? e.deltaY : e.deltaX;
@@ -1405,6 +1517,50 @@
             });
         }
 
+        // Use the same stops as touch navigation, including the upcoming intro.
+        if (yearControls && rest.length) {
+            yearArrows = yearControls.querySelectorAll('button');
+            var years = new Set();
+            universeEvents.forEach(function (event, i) {
+                if (!event.date) return;
+                var year = event.date.slice(0, 4);
+                if (years.has(year)) return;
+                years.add(year);
+                var key = el('a', '', year);
+                key.href = '#year-' + year;
+                key.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    animateTo(snapStops()[i]);
+                });
+                yearControls.querySelector('div').appendChild(key);
+                yearKeys.push(key);
+            });
+            yearArrows.forEach(function (button, i) {
+                button.addEventListener('click', function () {
+                    var stops = snapStops();
+                    if (!i) stops.reverse();
+                    var pos = virtualPos();
+                    var next = stops.find(function (s) { return i ? s > pos + 1 : s < pos - 1; });
+                    animateTo(next === undefined ? (i ? maxVirtual() : 0) : next);
+                });
+            });
+            yearControls.hidden = false;
+            syncChrome();
+        }
+
+        function focusEntry(link) {
+            var i = universeEvents.findIndex(function (event) { return event.link === link; });
+            if (i < 0) return;
+            cancelAnimation();
+            setScroll(snapStops()[i], false);
+        }
+        document.addEventListener('event-selected', function (e) { focusEntry(e.detail); });
+        if (location.hash.startsWith('#event-')) focusEntry('/events/' + location.hash.slice(7));
+        if (location.hash.startsWith('#year-')) {
+            var yearKey = yearKeys.find(function (key) { return key.hash === location.hash; });
+            if (yearKey) yearKey.click();
+        }
+
         function touchRelease(e) {
             if (!touchDragging) return;
             touchDragging = false;
@@ -1529,10 +1685,14 @@
             root.appendChild(upList);
         }
 
-        root.appendChild(el('h3', 'performance-group__heading', 'Past'));
-        var pastList = el('ul', 'log');
-        past.forEach(function (ev) { pastList.appendChild(buildRow(ev, false)); });
-        root.appendChild(pastList);
+        // Only label "Past" when it sits next to Upcoming — alone under
+        // Performances it's redundant.
+        if (past.length) {
+            if (upcoming.length) root.appendChild(el('h3', 'performance-group__heading', 'Past'));
+            var pastList = el('ul', 'log');
+            past.forEach(function (ev) { pastList.appendChild(buildRow(ev, false)); });
+            root.appendChild(pastList);
+        }
     }
 
     initUniverse();

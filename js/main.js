@@ -26,18 +26,24 @@ document.addEventListener('DOMContentLoaded', function() {
     const navMenu = document.getElementById('navMenu');
     
     if (mobileMenuToggle && navMenu) {
-        mobileMenuToggle.addEventListener('click', function() {
-            mobileMenuToggle.classList.toggle('active');
-            navMenu.classList.toggle('active');
+        function setMenu(open) {
+            mobileMenuToggle.classList.toggle('active', open);
+            mobileMenuToggle.setAttribute('aria-expanded', String(open));
+            navMenu.classList.toggle('active', open);
+        }
+        mobileMenuToggle.addEventListener('click', e => {
+            e.stopPropagation();
+            setMenu(!navMenu.classList.contains('active'));
         });
-        
-        // Close menu when clicking a link
-        const navLinks = navMenu.querySelectorAll('.nav-link');
-        navLinks.forEach(link => {
-            link.addEventListener('click', function() {
-                mobileMenuToggle.classList.remove('active');
-                navMenu.classList.remove('active');
-            });
+        document.addEventListener('click', e => {
+            if (mobileMenuToggle.contains(e.target) || navMenu.contains(e.target)) return;
+            setMenu(false);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+                setMenu(false);
+                mobileMenuToggle.focus();
+            }
         });
     }
     
@@ -72,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Scroll to hash on load (e.g. from /journal to /#software), accounting for fixed header
     if (window.location.hash) {
-        const target = document.querySelector(window.location.hash);
+        const target = document.getElementById(window.location.hash.slice(1));
         if (target && header) {
             setTimeout(function() {
                 window.scrollTo({
@@ -88,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
         anchor.addEventListener('click', function(e) {
             const href = this.getAttribute('href');
             if (href !== '#' && href.length > 1) {
-                const target = document.querySelector(href);
+                const target = document.getElementById(href.slice(1));
                 if (target) {
                     e.preventDefault();
                     const headerHeight = header ? header.offsetHeight : 80;

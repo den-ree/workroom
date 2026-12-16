@@ -11,7 +11,7 @@
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://denree.nl/assets/favicon.png">
     <title>Music - Den Ree Workroom</title>
-    <link rel="stylesheet" href="/css/style.css?v=100">
+    <link rel="stylesheet" href="/css/ui.css?v=11">
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
     <link rel="icon" type="image/png" href="/assets/favicon.png">
 </head>
@@ -22,14 +22,14 @@
             <div class="navbar-container">
                 <a href="/" class="logo">@den_ree</a>
 
-                <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                     <span></span>
                     <span></span>
                     <span></span>
                 </button>
 
                 <ul class="nav-menu" id="navMenu">
-                    <li class="nav-item"><a href="/music" class="nav-link active">Music</a></li>
+                    <li class="nav-item"><a href="/music" class="nav-link active" aria-current="page">Music</a></li>
                     <li class="nav-item"><a href="/software" class="nav-link">Software</a></li>
                     <li class="nav-item"><a href="/about" class="nav-link">About</a></li>
                 </ul>
@@ -92,9 +92,11 @@
     <!-- Footer -->
     <footer class="footer" id="site-footer"></footer>
 
-    <script src="/js/main.js?v=47"></script>
+    <script src="/js/main.js?v=51"></script>
     <script src="/js/background-code.js?v=6"></script>
-    <script src="/js/timeline-data.js?v=40"></script>
-    <script src="/js/timeline.js?v=91"></script>
+    <script src="/js/timeline-data.js?v=46"></script>
+    <script src="/js/timeline.js?v=102"></script>
+    <script src="/js/event-device.js?v=2"></script>
+    <script src="/js/events.js?v=2"></script>
 </body>
 </html>

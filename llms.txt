@@ -19,6 +19,11 @@ Den Ree is the personal site of a musician, livecoder, and A/V performer based i
 - Machine Music: A/V performance with live-coded music and real-time visuals, in collaboration with Nikilia; developed at V2_ Lab for the Unstable Media
 - Performance log: upcoming and past shows at https://denree.nl/music — including Algorave at Vondelbunker (Amsterdam, 13 Nov 2026, https://www.instagram.com/p/Dfjp6ZDoU2q/) and ITERATIONS (Arnhem, 11 Dec 2026, to be confirmed), ZONE XP Algorave at Le Sucre (Grame Festival, Lyon, 6 Nov 2026), NDA/ Machine Music live VJ set at Festival Broncode, the opening of the KB national library exhibition “Broncode: boeken in het AI-tijdperk” (Den Haag, 29 Oct 2026), ADE Live Coding Sessions Algorave at DOKA (Amsterdam, 21 Oct 2026), GRAW performance / installation at De Achtertuin (Rotterdam, 18 Sep 2026) — premiere of BOIS, a live set with Rik Mertens (https://soundcloud.com/den-ree/bois), Beeld & Geluid Open Culture Tech Residency (Hilversum), EXPORT × Boijmans: Night Pioneers (Pixel Pioneers programme, Museum Boijmans Van Beuningen), Algorave Amsterdam (Vondelbunker), V2_ Live: “Mirage”, and more
 - Listen: https://soundcloud.com/den-ree/machine-music-by-den-ree-x-nikilia
+- Each show and talk has a page under https://denree.nl/events/ — the place for notes, photos, and slides
+- [Herman Brood Academie — AI and Music](https://denree.nl/events/herman-brood-academie): Guest lecture on music and AI, Utrecht, 15 Oct 2026. Slides: https://denree.nl/events/herman-brood-academie/slides.pdf
+- [KABK — MIDI Workshop](https://denree.nl/events/kabk-midi): MIDI workshop at KABK, Den Haag, 13 Jan 2026. Slides: https://denree.nl/events/kabk-midi/slides.pdf
+- [NDA/studio](https://denree.nl/events/nda-studio): Creative technology studio with Niki Scheijen — space found 1 Oct 2026. https://www.nda.studio
+- V2_ Live: “Mirage” — Machine Music premiere, 21 Nov 2025, Rotterdam
 
 ## Journal
 
