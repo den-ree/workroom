@@ -133,7 +133,7 @@ window.TIMELINE_EVENTS = [
         link: '/events/zone-xp',
         description: 'Algorave evening at Le Sucre for the first edition of Grame Festival ZONE XP.',
         badges: ['livecoding', 'algorave'],
-        images: ['/images/lyon-4.webp', '/images/lyon-2.webp', '/images/lyon-5.webp'],
+        images: ['/images/lyon-4.webp', '/images/lyon-5.webp', '/images/lyon-1.webp'],
     },
     {
         type: 'live',
@@ -274,7 +274,7 @@ window.TIMELINE_EVENTS = [
     {
         type: 'public',
         date: '2026-01-13',
-        title: 'KABK — MIDI Workshop',
+        title: 'KABK MIDI Workshop',
         kind: 'Workshop',
         city: 'Den Haag, NL',
         venue: 'KABK',

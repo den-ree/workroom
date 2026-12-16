@@ -21,7 +21,7 @@ Den Ree is the personal site of a musician, livecoder, and A/V performer based i
 - Listen: https://soundcloud.com/den-ree/machine-music-by-den-ree-x-nikilia
 - Each show and talk has a page under https://denree.nl/events/ — the place for notes, photos, and slides
 - [Lecture: AI and Music at Herman Brood Academie](https://denree.nl/events/herman-brood-academie): Guest lecture on music and AI, Utrecht, 15 Oct 2026. Slides: https://denree.nl/events/herman-brood-academie/slides.pdf
-- [KABK — MIDI Workshop](https://denree.nl/events/kabk-midi): MIDI workshop at KABK, Den Haag, 13 Jan 2026. Slides: https://denree.nl/events/kabk-midi/slides.pdf
+- [KABK MIDI Workshop](https://denree.nl/events/kabk-midi): MIDI workshop at KABK, Den Haag, 13 Jan 2026. Slides: https://denree.nl/events/kabk-midi/slides.pdf
 - [NDA/studio](https://denree.nl/events/nda-studio): Creative technology studio with Niki Scheijen — space found 1 Oct 2026. https://www.nda.studio
 - V2_ Live: “Mirage” — Machine Music premiere, 21 Nov 2025, Rotterdam
 

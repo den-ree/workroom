@@ -751,6 +751,11 @@
 
         function place() {
             if (!open) return;
+            // Mobile uses a fixed full-screen shell in CSS; don't fight it with inline height.
+            if (window.matchMedia('(max-width: 780px)').matches) {
+                panel.style.maxHeight = '';
+                return;
+            }
             var room = Math.round(universe.getBoundingClientRect().height - 40);
             panel.style.maxHeight = Math.max(280, room) + 'px';
         }
@@ -824,7 +829,8 @@
             if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
         focus.addEventListener('touchmove', function (e) {
-            if (!e.target.closest('.tl-focus__desc, .tl-focus__roster')) e.preventDefault();
+            if (e.target.closest('.tl-focus__desc, .tl-focus__roster, .tl-focus__screen, .tl-focus__card')) return;
+            e.preventDefault();
         }, { passive: false });
         focus.addEventListener('touchend', function (e) {
             var t = e.changedTouches && e.changedTouches[0];

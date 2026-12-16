@@ -15,8 +15,7 @@ function createEventDevice(closeEvent, linkFor = event => event.link) {
       </div>
     </dialog>
     <dialog id="lightbox" aria-label="Event photo">
-        <img alt="">
-        <form method="dialog"><button aria-label="Close photo" class="tool">×</button></form>
+        <img alt="" title="Tap to close">
     </dialog>
     `);
     const screen = document.querySelector('#screen');
@@ -154,7 +153,7 @@ function createEventDevice(closeEvent, linkFor = event => event.link) {
             <article class="arrival">
                 <div class="details lcd">
                     <div class="category">${icon('sound')} ${text(category)}</div>
-                    <h1 id="event-title" tabindex="-1">${text(event.title.replace(' - ', ' – '))}</h1>
+                    <h1 id="event-title" tabindex="-1">${text(event.title)}</h1>
                     <div class="facts">
                         <time datetime="${event.date}">${icon('calendar')}${date(event)}</time>
                         <span>${icon('pin')}${text(venue)}</span>
@@ -198,13 +197,15 @@ function createEventDevice(closeEvent, linkFor = event => event.link) {
         screen.querySelector('.copy').onclick = e => copyLink(e.currentTarget);
         if (!device.open) device.showModal();
         device.scrollTop = 0;
+        screen.scrollTop = 0;
         screen.querySelector('h1').focus({ preventScroll: true });
     }
 
     device.querySelector('.close').onclick = closeEvent;
     device.oncancel = e => { e.preventDefault(); closeEvent(); };
     device.onclick = e => { if (e.target === device) closeEvent(); };
-    dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+    // Tap the photo or the backdrop to close — no close button in fullscreen.
+    dialog.onclick = () => dialog.close();
     function hide() {
         ++request;
         dialog.close();
