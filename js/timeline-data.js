@@ -76,7 +76,7 @@ window.TIMELINE_EVENTS = [
         date: '2026-12',
         tentative: true,
         title: 'ADE algorave dj set',
-        kind: 'Recording',
+        kind: 'Recording release',
         link: 'https://soundcloud.com/den-ree',
         cta: 'Follow on SoundCloud',
         logo: '/images/logos/ade.png',
