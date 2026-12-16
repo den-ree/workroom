@@ -165,7 +165,7 @@ window.TIMELINE_EVENTS = [
     {
         type: 'public',
         date: '2026-10-15',
-        title: 'Herman Brood Academie — AI and Music',
+        title: 'Lecture: AI and Music at Herman Brood Academie',
         kind: 'Guest lecture',
         city: 'Utrecht, NL',
         venue: 'Herman Brood Academie',
